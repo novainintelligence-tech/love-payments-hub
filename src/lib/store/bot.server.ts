@@ -974,6 +974,28 @@ export async function sweepPendingPayments(): Promise<{
   return { checked: rows.length, credited, expired: (expired ?? []).length };
 }
 
+/** Random in-stock products for channel/group ads; prefers ones with pictures. */
+async function pickRandomAdProducts(count: number) {
+  const db = await getDb();
+  const { data } = await db
+    .from("products")
+    .select("id, image_url, stock_count, product_type")
+    .eq("is_active", true);
+  const rows = ((data ?? []) as {
+    id: number;
+    image_url: string | null;
+    stock_count: number;
+    product_type: string;
+  }[]).filter((p) => p.product_type === "file" || Number(p.stock_count) > 0);
+  const withImg = rows.filter((p) => p.image_url);
+  const pool = (withImg.length >= count ? withImg : rows).slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
 export async function sendDailyPromo() {
   const db = await getDb();
   const runDate = new Date().toISOString().slice(0, 10);
@@ -1014,7 +1036,7 @@ export async function sendDailyPromo() {
     if (delivered !== null) sent += 1;
   }
   let channelPosts = 0;
-  for (const product of featured.slice(0, 1)) {
+  for (const product of await pickRandomAdProducts(2)) {
     const result = await postProductAd(product.id);
     channelPosts += result.posted.length;
   }
