@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Boxes, Layers, Package, ShoppingBag, Star, Timer } from "lucide-react";
 import { ShieldCheck } from "lucide-react";
-import { storefrontData } from "@/lib/store/functions";
+import { storefrontData } from "@/lib/storefront.functions";
 import { Button } from "@/components/ui/button";
 import {
   CategoryCard,
@@ -16,6 +16,16 @@ const DESCRIPTION =
   "Buy verified digital products instantly — browse the catalog, top up your balance and get your keys and files delivered the moment payment clears.";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Enroll Log | Digital Products" },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: "Enroll Log | Digital Products" },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   loader: () => storefrontData(),
   component: Index,
 });
